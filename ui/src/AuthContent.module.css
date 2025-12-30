@@ -1,0 +1,13 @@
+.auth_content {
+  display: grid;
+
+  grid-template-areas:
+  "header"
+  "content"
+  "footer";
+  grid-template-rows: max-content auto max-content;
+  grid-template-columns: 10fr;
+
+  height: 100vh;
+  box-sizing: border-box;
+}

@@ -1,0 +1,6 @@
+api/.venv/
+/api/utils/query_examples
+ui/node_modules
+**/__pychache__
+*.pyc
+.vscode/*

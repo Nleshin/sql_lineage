@@ -1,0 +1,15 @@
+.header_wrapper {
+    grid-area: header;
+    background-color: rgb(55 55 55);
+    color: white;
+    font-weight: 500;
+    height: 3em;
+
+    /* display: grid;
+  
+    grid-template-areas:
+    "main_header"
+    "menu"; */
+    /* grid-template-rows: 20% 60% 20%; */
+    
+  }

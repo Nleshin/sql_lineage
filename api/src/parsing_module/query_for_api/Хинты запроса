@@ -1,0 +1,33 @@
+with hints as (
+select
+case
+	when qih.parent_object_id is not null then qio.object_type
+	when qih.parent_subquery_id is not null then 'SUBQUERY'
+	else 'UNION'
+end as block_type,
+case
+	when qih.parent_object_id is not null then qio.object_name
+	when qih.parent_subquery_id is not null then qij.join_alias
+	else null
+end as block_alias,
+qih.hint_name,
+qiha.argument_position,
+qiha.argument_value
+from query_info_service.query_info_hint qih
+left join query_info_service.query_info_hint_argument qiha
+	on qih.id = qiha.hint_id
+left join query_info_service.query_info_object qio
+	on qih.parent_object_id = qio.id
+left join query_info_service.query_info_subquery qis
+	on qih.parent_subquery_id = qis.id
+left join query_info_service.query_info_join qij
+	on qij.subquery_id = qis.id
+where qih.query_id = '{query_id}'
+)
+select
+block_type,
+block_alias,
+hint_name,
+array_agg(argument_value order by argument_position) filter (where argument_value is not null) as hint_arguments
+from hints
+group by block_type, block_alias, hint_name

@@ -1,0 +1,15 @@
+name: sql_parsing
+services:
+  sql_parsing_postgresql:
+    image: docker.io/bitnami/postgresql
+    container_name: sql_parsing_postgresql
+    environment:
+      POSTGRESQL_USERNAME: sql_parsing
+      POSTGRESQL_PASSWORD: sql_parsing
+      POSTGRESQL_DATABASE: sql_parsing
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker_volumes/data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    restart: always
