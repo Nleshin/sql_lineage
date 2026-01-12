@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, Button } from '@mui/material';
-import { selectSql, makeLineage } from '../../../../../redux/lineageReducer';
+// import { selectSql, makeLineage } from '../../../../../redux/lineageReducer';
 // import { setAlert, status } from '../../../../../redux/alertReducer';
 
 export default function ManageButtons() {

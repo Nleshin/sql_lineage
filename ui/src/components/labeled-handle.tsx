@@ -1,8 +1,8 @@
 import React, { type ComponentProps } from "react";
 import { type HandleProps } from "@xyflow/react";
 
-import { cn } from "../lib/utils.ts";
-import { BaseHandle } from "./base-handle.tsx";
+import { cn } from "@/lib/utils";
+import { BaseHandle } from "@/components/base-handle";
 
 const flexDirections = {
   top: "flex-col",

@@ -1,13 +1,13 @@
 import { memo } from "react";
 import { Position } from "@xyflow/react";
-import { LabeledHandle } from "../../../../../components/labeled-handle.tsx";
+import { LabeledHandle } from "@/components/labeled-handle";
 import {
   DatabaseSchemaNode,
   DatabaseSchemaNodeHeader,
   DatabaseSchemaNodeBody,
   DatabaseSchemaTableRow,
   DatabaseSchemaTableCell,
-} from "../../../../../components/database-schema-node.tsx";
+} from "@/components/database-schema-node";
  
 const ObjectNode = memo(({ data }) => {
   return (

@@ -4,8 +4,8 @@ import {
   BaseNode,
   BaseNodeContent,
   BaseNodeHeader,
-} from "./base-node.tsx";
-import { TableBody, TableRow, TableCell } from "./ui/table.tsx";
+} from "@/components/base-node";
+import { TableBody, TableRow, TableCell } from "@/components/ui/table";
 
 /* DATABASE SCHEMA NODE HEADER ------------------------------------------------ */
 /**

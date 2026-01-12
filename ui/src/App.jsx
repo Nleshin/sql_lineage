@@ -1,13 +1,14 @@
 import { Route, createBrowserRouter, createRoutesFromElements, RouterProvider } from "react-router-dom";
 
-import Header from "./app_components/header/Header";
-import Content from "./app_components/content/Content";
-import Footer from "./app_components/footer/Footer";
+import Header from "./components/header/Header";
+import Content from "./components/content/Content";
+import Footer from "./components/footer/Footer";
 
-import Home from "./app_components/content/home/Home";
-import Lineage from "./app_components/content/lineage/Lineage";
-import Profile from "./app_components/content/profile/Profile";
+import Home from "./components/content/home/Home";
+import Lineage from "./components/content/lineage/Lineage";
+import Profile from "./components/content/profile/Profile";
 
+import '@xyflow/react/dist/style.css';
 import './App.css';
 import styles from './AuthContent.module.css';
 
