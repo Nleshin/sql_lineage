@@ -22,10 +22,13 @@ class ValueForDatabaseWriteQuery:
 class Query(SqlObject):
 
     def __init__(self,
+                 query_id: Optional[uuid.UUID] = None,
                  dialect: Optional[str] = DEFAULT_DIALECT,
                  is_test_mode: bool = False, ):
 
-        query_id = uuid.uuid4()
+        if not query_id:
+            query_id = uuid.uuid4()
+        
         super().__init__(dialect=dialect, query_id=query_id)
         self.id = query_id
 

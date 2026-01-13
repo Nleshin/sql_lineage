@@ -12,7 +12,6 @@ class SqlObject(ABC):
     _instance = None
     _database_table: Table
     _value_for_database_write: Any
-    _session: Session = get_session()
     _is_test_mode: bool = False
 
     def __init__(self, dialect: str, query_id: uuid.UUID):
@@ -20,6 +19,8 @@ class SqlObject(ABC):
         self.id: uuid.UUID = uuid.uuid4()
         self.query_id: uuid.UUID = query_id
         self.dialect: str = dialect
+
+        self._session: Session = get_session()
 
     @abstractmethod
     def _parse(self):
