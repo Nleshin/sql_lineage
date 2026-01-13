@@ -19,7 +19,7 @@ export const DatabaseSchemaNodeHeader = ({
   children,
 }: DatabaseSchemaNodeHeaderProps) => {
   return (
-    <BaseNodeHeader className="rounded-tl-md rounded-tr-md bg-secondary p-2 text-center text-sm text-muted-foreground">
+    <BaseNodeHeader className="rounded-tl-md rounded-tr-md bg-sky-500/50 p-2 text-center text-sm text-muted-foreground ">
       <h2>{children}</h2>
     </BaseNodeHeader>
   );
