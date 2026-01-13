@@ -1,7 +1,7 @@
+from pathlib import Path
 import uuid
 from typing import List, Any, Literal, Dict, Optional, Set
 
-import sqlglot
 from sqlalchemy import select, Result, text
 from sqlalchemy.orm import Session
 
@@ -35,7 +35,7 @@ class LineageMaker:
         stmt: dict = {}
 
         for name in ("general_info", "links"):
-            with open(file=f"api/query_lineage/raw_stmt/{name}.sql", mode="r", encoding="UTF-8") as file:
+            with open(file=f"{Path(__file__).parent}/raw_stmt/{name}.sql", mode="r", encoding="UTF-8") as file:
                 stmt[name] = file.read()
 
         return stmt

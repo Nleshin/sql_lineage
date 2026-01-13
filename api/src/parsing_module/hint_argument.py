@@ -13,6 +13,7 @@ class ValueForDatabaseWriteHintArgument:
     argument_position: int
     argument_value: str
     hint_id: uuid.UUID
+    query_id: uuid.UUID
 
 
 class HintArgument(SqlObject):
@@ -38,4 +39,5 @@ class HintArgument(SqlObject):
         self._insert_to_database(table_content=ValueForDatabaseWriteHintArgument(argument_position=self.argument_position,
                                                                                  argument_value=self.argument_value,
                                                                                  hint_id=self.hint_id,
+                                                                                 query_id=self.query_id,
                                                                                  ))

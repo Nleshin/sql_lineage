@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True)
 class ValueForDatabaseWriteColumn:
     column_name: str
+    query_id: uuid.UUID
     object_id: Optional[uuid.UUID] = None
     subquery_id: Optional[uuid.UUID] = None
     union_id: Optional[uuid.UUID] = None
@@ -50,6 +51,7 @@ class Column(SqlObject):
 
     def _parse(self):
         self._insert_to_database(table_content=ValueForDatabaseWriteColumn(column_name=self.column_name,
+                                                                           query_id=self.query_id,
                                                                            object_id=self.table.id if self.table else None,
                                                                            subquery_id=self.subquery.id if self.subquery else None,
                                                                            union_id=self.union.id if self.union else None,

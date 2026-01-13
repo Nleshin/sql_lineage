@@ -1,18 +1,29 @@
-import Diagram from './Diagram/Diagram';
+import { useSelector } from 'react-redux';
 import { Group, Panel } from "react-resizable-panels";
-
-import SqlEditor from './SqlEditor/SqlEditor';
 import Separator from '../../resizePanel/Separator/Separator';
 
+import { selectQueryId, selectQueries, setQueryId } from '../../../redux/lineageReducer';
+import SqlEditor from './SqlEditor/SqlEditor';
+import Diagram from './Diagram/Diagram';
+
 export default function Lineage() {
+
+    const queries = useSelector(selectQueries);
+    const queries_ids = Object.keys(queries);
+    const queryId = useSelector(selectQueryId);
+    
     return (
         <Group>
-            <Panel id="left" minSize={"14em"}>
-                <SqlEditor />
+            <Panel id="left">
+                <SqlEditor
+                    queries={queries}
+                    queries_ids={queries_ids}
+                    queryId={queryId}
+                />
             </Panel>
             <Separator />
             <Panel id="right">
-                <Diagram />
+                <Diagram lineage={queries[queryId].lineage} />
             </Panel>
         </Group >
     )

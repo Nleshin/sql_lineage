@@ -11,15 +11,35 @@ import { TableBody, TableRow, TableCell } from "@/components/ui/table";
 /**
  * A container for the database schema node header.
  */
+export type DatabaseSchemaObjectType = 'TABLE' | 'CTE' | 'SUBQUERY' | 'UNION' | 'function';
+
 export type DatabaseSchemaNodeHeaderProps = {
   children?: ReactNode;
+  type?: DatabaseSchemaObjectType;
 };
 
 export const DatabaseSchemaNodeHeader = ({
   children,
+  type,
 }: DatabaseSchemaNodeHeaderProps) => {
+
+  const bgColor = () => {
+    switch (type) {
+      case 'TABLE':
+        return 'bg-green-500/50';
+      case 'CTE':
+        return 'bg-blue-500/50';
+      case 'SUBQUERY':
+        return 'bg-purple-500/50';
+      case 'UNION':
+        return 'bg-orange-500/50';
+      default:
+        return 'bg-sky-500/50';
+    }
+  };
+
   return (
-    <BaseNodeHeader className="rounded-tl-md rounded-tr-md bg-sky-500/50 p-2 text-center text-sm text-muted-foreground ">
+    <BaseNodeHeader className={`rounded-tl-md rounded-tr-md ${bgColor()} p-2 text-center text-sm text-muted-foreground`}>
       <h2>{children}</h2>
     </BaseNodeHeader>
   );

@@ -17,6 +17,7 @@ class ValueForDatabaseWritePivot:
     pivot_position: int
     aggregation_expression_id: uuid.UUID
     rotation_column_id: uuid.UUID
+    query_id: uuid.UUID
 
 
 class Pivot(SqlObject):
@@ -54,6 +55,7 @@ class Pivot(SqlObject):
         self._insert_to_database(table_content=ValueForDatabaseWritePivot(pivot_position=self.pivot_position,
                                                                           aggregation_expression_id=self.aggregate_expression.id,
                                                                           rotation_column_id=self.rotation_column.column.id,
+                                                                          query_id=self.query_id,
                                                                           ))
 
     def _set_aggregation_expression(self):

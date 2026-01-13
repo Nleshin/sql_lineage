@@ -3,10 +3,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Box } from '@mui/material';
 import { Editor as MonacoEditor, useMonaco } from '@monaco-editor/react';
 import HelperButtons from './HelperButtons';
-// import { selectSql, setSql } from '../../../../../redux/lineageReducer';
+import { setSql } from '../../../../../redux/lineageReducer';
 
 
-export default function Editor() {
+export default function Editor({sql, queryId}) {
 
     const dispatch = useDispatch();
 
@@ -16,7 +16,7 @@ export default function Editor() {
 
     // Обработчик изменения кода
     function handleEditorChange(value) {
-        // dispatch(setSql(value));
+        dispatch(setSql({sql: value, queryId}));
     }
 
     // Опции редактора
@@ -59,7 +59,7 @@ export default function Editor() {
                     width="100%"
                     language="sql"
                     theme="vs-light"
-                    // value={sql}
+                    value={sql}
                     options={editorOptions}
                     onChange={handleEditorChange}
                     onMount={(editor, monaco) => {

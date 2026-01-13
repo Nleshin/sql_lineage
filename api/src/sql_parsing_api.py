@@ -18,7 +18,8 @@ origins = [
     "http://dwh/data_catalog",
     "https://dwh",
     "http://dwh",
-    "http://dwh-tools:4000"
+    "http://dwh-tools:4000",
+    "http://localhost:5173",
 ]
 
 app.add_middleware(

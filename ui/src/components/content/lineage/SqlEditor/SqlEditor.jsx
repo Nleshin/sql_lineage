@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import {
   Box,
   Tab,
@@ -11,28 +11,17 @@ import { Add, Close } from '@mui/icons-material';
 import ManageButtons from './ManageButtons/ManageButtons';
 import Editor from './Editor/Editor';
 import {
-  selectQueries,
   addNewEmptyQuery,
-  deleteQueryByQueryId
+  deleteQueryByQueryId,
+  setQueryId
 } from '../../../../redux/lineageReducer';
 
-export default function SqlEditor() {
+export default function SqlEditor({ queries, queries_ids, queryId }) {
 
   const dispatch = useDispatch();
 
-  const queries = useSelector(selectQueries);
-  const queries_ids = Object.keys(queries);
-
-  const [queryId, setQueryId] = useState(queries_ids[0]);
-
-  useEffect(() => {
-    if (!queries_ids.includes(queryId)) {
-      setQueryId(queries_ids[0]);
-    }
-  }, [queries_ids]);
-
   const handleChangeTab = (_, newQueryId) => {
-    setQueryId(newQueryId);
+    dispatch(setQueryId(newQueryId));
   };
 
   return (
@@ -61,7 +50,6 @@ export default function SqlEditor() {
             gridTemplateRows: "100%",
             gridTemplateAreas: `"tab new_tab_button"`,
             gridArea: "tabs",
-            // padding: "0 1em"
           }}
         >
           <Box
@@ -78,6 +66,7 @@ export default function SqlEditor() {
             >
               {queries_ids.map((query_id, pos) =>
                 <Tab
+                  key={query_id}
                   sx={{
                     fontWeight: "bold",
                     backgroundColor: "white",
@@ -96,7 +85,10 @@ export default function SqlEditor() {
                         size="small"
                         component="span"
                         variant="contained"
-                        onClick={() => dispatch(deleteQueryByQueryId(query_id))}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          dispatch(deleteQueryByQueryId(query_id));
+                        }}
                         title="Удалить SQL запрос"
                       >
                         <Close color='error' />
@@ -134,15 +126,14 @@ export default function SqlEditor() {
             backgroundColor: "white",
             padding: "0.2em 1em 0 0.3em",
             boxSizing: "border-box",
-            // borderTopLeftRadius: "1em",
             borderTopRightRadius: "1em",
             border: "1px solid rgb(93, 93, 93, 0.18)",
             gridArea: "tab_content",
           }}
           value={queryId}
         >
-          <ManageButtons />
-          <Editor />
+          <ManageButtons sql={queries[queryId].sql} queryId={queryId}/>
+          <Editor sql={queries[queryId].sql} queryId={queryId}/>
         </TabPanel>
 
       </TabContext >

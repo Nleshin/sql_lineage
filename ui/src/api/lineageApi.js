@@ -1,8 +1,8 @@
 import { baseApi } from "./generalApi";
 
 // Построение Lineage
-export async function parse(sql) {
-    const response = await baseApi.post(`/parsing/parse`, {"sql_script": sql});
+export async function parse(sql, queryId) {
+    const response = await baseApi.post(`/parsing/parse`, {"sql_script": sql, "query_id": queryId});
     return response.data;
 };
 

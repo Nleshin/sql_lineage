@@ -67,6 +67,7 @@ query_info_column = Table(
     Column("union_id", UUID, ForeignKey(query_info_union.c.id), nullable=True),
     Column("pivot_id", UUID, ForeignKey("query_info_pivot.id"), nullable=True),
     Column("unpivot_id", UUID, ForeignKey("query_info_unpivot.id"), nullable=True),
+    Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )
 
@@ -82,6 +83,7 @@ query_info_expression = Table(
     Column("subquery_id", UUID, ForeignKey(query_info_subquery.c.id), nullable=True),
     Column("expression_value", String, nullable=True),
     Column("expression_id", UUID, ForeignKey("query_info_expression.id"), nullable=True),
+    Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )
 
@@ -91,6 +93,7 @@ query_info_pivot = Table(
     Column("pivot_position", Integer, nullable=False),
     Column("aggregation_expression_id", UUID, ForeignKey(query_info_expression.c.id), nullable=False),
     Column("rotation_column_id", UUID, ForeignKey(query_info_column.c.id), nullable=False),
+    Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )
 
@@ -100,6 +103,7 @@ query_info_unpivot = Table(
     Column("unpivot_position", Integer, nullable=False),
     Column("value_column_id", UUID, ForeignKey(query_info_column.c.id), nullable=False),
     Column("for_column_id", UUID, ForeignKey(query_info_column.c.id), nullable=False),
+    Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )
 
@@ -110,6 +114,7 @@ query_info_unpivot_column = Table(
     Column("unpivot_column_position", Integer, nullable=False),
     Column("column_id", UUID, ForeignKey(query_info_column.c.id), nullable=True),
     Column("expression_id", UUID, ForeignKey(query_info_expression.c.id), nullable=True),
+    Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )
 
@@ -123,6 +128,7 @@ query_info_select = Table(
     Column("parent_object_id", UUID, ForeignKey(query_info_object.c.id), nullable=False),
     Column("parent_union_id", UUID, ForeignKey(query_info_union.c.id), nullable=False),
     Column("parent_subquery_id", UUID, ForeignKey(query_info_subquery.c.id), nullable=False),
+    Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )
 
@@ -169,5 +175,6 @@ query_info_hint_argument = Table(
     Column("argument_position", Integer, nullable=False),
     Column("argument_value", String, nullable=False),
     Column("hint_id", UUID, ForeignKey(query_info_hint.c.id), nullable=False),
+    Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )

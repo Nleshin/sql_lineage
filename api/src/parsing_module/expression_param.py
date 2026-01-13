@@ -14,6 +14,7 @@ from .sql_object import SqlObject
 class ValueForDatabaseWriteExpression:
     raw_text: str
     expression_type: str
+    query_id: uuid.UUID
     is_not: bool = False
     column_id: Optional[uuid.UUID] = None
     join_id: Optional[uuid.UUID] = None
@@ -57,8 +58,9 @@ class ExpressionCharacteristic(SqlObject):
 
     def _parse(self):
         self._insert_to_database(table_content=ValueForDatabaseWriteExpression(raw_text=self.block_expression.sql(dialect=self.dialect),
-                                                                               is_not=self.is_not,
                                                                                expression_type=self.block_type,
+                                                                               is_not=self.is_not,
+                                                                               query_id=self.query_id,
                                                                                column_id=self.column.id if self.column else None,
                                                                                join_id=self.join.id if self.join else None,
                                                                                subquery_id=self.subquery.id if self.subquery else None,

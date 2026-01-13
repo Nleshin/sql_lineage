@@ -1,14 +1,14 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { Box, Button } from '@mui/material';
-// import { selectSql, makeLineage } from '../../../../../redux/lineageReducer';
+import { makeLineage } from '../../../../../redux/lineageReducer';
 // import { setAlert, status } from '../../../../../redux/alertReducer';
 
-export default function ManageButtons() {
+export default function ManageButtons({sql, queryId}) {
 
     const dispatch = useDispatch();
 
     function handlerBuildLineage() {
-
+        dispatch(makeLineage({sql, queryId}));
     };
 
     const buttons = [
@@ -35,6 +35,7 @@ export default function ManageButtons() {
         }}>
             {buttons.map(button =>
                 <Button
+                    key={button.title}
                     size='small'
                     sx={{
                         fontWeight: 'bold',

@@ -69,8 +69,9 @@ export default function HelperButtons({ editor }) {
                 justifyContent: "flex-end"
             }}>
             {
-                helperButtons.map(buttonsGroup =>
+                helperButtons.map((buttonsGroup, index) =>
                     <Box
+                        key={`buttonsGroup_${index}`}
                         sx={{
                             boxSizing: "border-box",
                             gridArea: "buttons",
@@ -81,7 +82,12 @@ export default function HelperButtons({ editor }) {
                         }}
                     >
                         {buttonsGroup.map(button =>
-                            <IconButton size="small" title={button.title} onClick={() => editorHelperButtons(button.actionDescription, button.command)}>
+                            <IconButton
+                                key={button.title}
+                                size="small"
+                                title={button.title}
+                                onClick={() => editorHelperButtons(button.actionDescription, button.command)}
+                            >
                                 {button.icon}
                             </IconButton>
                         )}

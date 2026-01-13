@@ -13,6 +13,7 @@ from .unpivot_column import UnpivotColumn
 @dataclass
 class ValueForDatabaseWriteUnpivot:
     unpivot_position: int
+    query_id: uuid.UUID
 
 class Unpivot(SqlObject):
     _database_table = model.query_info_unpivot
@@ -47,7 +48,7 @@ class Unpivot(SqlObject):
     def _parse(self):
         self._set_unpivot_columns()
 
-        self._insert_to_database(table_content=ValueForDatabaseWriteUnpivot(unpivot_position=self.unpivot_position))
+        self._insert_to_database(table_content=ValueForDatabaseWriteUnpivot(unpivot_position=self.unpivot_position, query_id=self.query_id))
 
     def _set_unpivot_columns(self):
         for unpivot_column_position, unpivot_column_expression in enumerate(self.block_expression.args["field"].expressions, start=1):

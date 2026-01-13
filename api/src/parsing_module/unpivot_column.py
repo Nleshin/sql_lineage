@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 class ValueForDatabaseWriteUnpivotColumn:
     unpivot_id: uuid.UUID
     unpivot_column_position: int
+    query_id: uuid.UUID
     column_id: Optional[uuid.UUID] = None
     expression_id: Optional[uuid.UUID] = None
 
@@ -55,6 +56,7 @@ class UnpivotColumn(SqlObject):
             self._set_expression()
 
         self._insert_to_database(table_content=ValueForDatabaseWriteUnpivotColumn(unpivot_column_position=self.unpivot_column_position,
+                                                                                  query_id=self.query_id,
                                                                                   column_id=self.column.id if self.column else None,
                                                                                   expression_id=self.expression.id if self.expression else None,
                                                                                   unpivot_id=self.unpivot.id,
