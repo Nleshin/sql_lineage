@@ -7,7 +7,7 @@ export const makeLineage = createAsyncThunk(
   async ({ sql, queryId }) => {
     // await lineageApi.parse(sql, queryId);
     // const lineageResponse = await lineageApi.makeLineage(queryId);
-    const lineageResponse = await lineageApi.makeLineage("74064fc0-c656-44a2-92b2-2deab4cd6e01");
+    const lineageResponse = await lineageApi.makeLineage("b1a113f6-b9c2-44e9-8310-237535507f74");
     return { queryId, lineage: lineageResponse.data };
   }
 );

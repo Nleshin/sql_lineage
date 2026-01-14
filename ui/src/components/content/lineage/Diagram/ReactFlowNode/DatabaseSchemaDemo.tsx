@@ -25,7 +25,7 @@ const DatabaseSchemaDemo = memo(({ data }: DatabaseSchemaNodeData) => {
       <DatabaseSchemaNodeHeader type={data.type}>{data.label}</DatabaseSchemaNodeHeader>
       <DatabaseSchemaNodeBody>
         {data.schema.map((entry) => (
-          <DatabaseSchemaTableRow key={entry.title}>
+          <DatabaseSchemaTableRow key={entry.id}>
             <DatabaseSchemaTableCell className="pl-0 pr-6 font-light">
               <LabeledHandle
                 id={entry.id}

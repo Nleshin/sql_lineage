@@ -38,7 +38,7 @@ select
 	cnae.position,
 	cnae.column_name,
 	qicol.id as column_id,
-	json_agg(jsonb_build_object(
+	json_agg(distinct jsonb_build_object(
 						'object_id', cnae.object_id,
 						'column_id', cnae.column_id
 					)) FILTER (WHERE cnae.object_id is not null) as source_columns_info,
