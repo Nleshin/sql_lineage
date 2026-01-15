@@ -128,7 +128,7 @@ class ColumnRegistryByQuery:
 
     def set_pivot_column(self, column_name: str, pivot: "Pivot") -> ColumnFromRegistry:
 
-        column = Column(column_name=column_name.upper(),
+        column = Column(column_name=column_name,
                         pivot=pivot,
                         dialect=self.dialect,
                         query_id=self.query_id, )
@@ -141,7 +141,7 @@ class ColumnRegistryByQuery:
 
     def set_unpivot_column(self, column_name: str, unpivot: "Unpivot") -> ColumnFromRegistry:
 
-        column = Column(column_name=column_name.upper(),
+        column = Column(column_name=column_name,
                         unpivot=unpivot,
                         dialect=self.dialect,
                         query_id=self.query_id, )

@@ -49,9 +49,10 @@ class CTE(SqlBlockNotUnion):
     def _registry_cte_columns(self):
 
         for select_column in self._get_cte_columns_for_registry():
-            column_name = self._get_column_name_from_select_clause(select_clause=select_column)
-            if column_name != "*":
-                ColumnRegistry.get(dialect=self.dialect, query_id=self.query_id).set_cte_column(column_name=column_name, cte=self._cte_from_registry)
+            if isinstance(select_column, Clause):
+                column_name = self._get_column_name_from_select_clause(select_clause=select_column)
+                if column_name != "*":
+                    ColumnRegistry.get(dialect=self.dialect, query_id=self.query_id).set_cte_column(column_name=column_name, cte=self._cte_from_registry)
 
     def _get_cte_columns_for_registry(self) -> List[tx_Union[Clause, PivotClause, UnpivotClause]]:
         if len(self.unions) == 0:

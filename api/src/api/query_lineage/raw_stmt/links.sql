@@ -30,7 +30,7 @@ column_names_and_expressions as (
 		first_value(column_name) over (partition by position order by column_name) as column_name,
 		object_id,
 		column_id,
-		first_value(expression) over (partition by position order by expression desc) as expression
+		first_value(expression) over (partition by position order by length(expression) desc) as expression
 	from block_detail_info
 	group by position, column_name, object_id, column_id, expression
 )

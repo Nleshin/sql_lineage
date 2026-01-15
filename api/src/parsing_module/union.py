@@ -58,9 +58,10 @@ class Union(SqlBlock):
     def _registry_union_columns(self):
 
         for select_column in self.select:
-            column_name = self._get_column_name_from_select_clause(select_clause=select_column)
-            if column_name != "*" and column_name:
-                ColumnRegistry.get(dialect=self.dialect, query_id=self.query_id).set_union_column(column_name=column_name, union=self)
+            if isinstance(select_column, Clause):
+                column_name = self._get_column_name_from_select_clause(select_clause=select_column)
+                if column_name != "*" and column_name:
+                    ColumnRegistry.get(dialect=self.dialect, query_id=self.query_id).set_union_column(column_name=column_name, union=self)
 
     @staticmethod
     def _get_column_name_from_select_clause(select_clause: Clause) -> str:

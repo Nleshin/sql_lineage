@@ -57,7 +57,7 @@ class ExpressionCharacteristic(SqlObject):
         self._parse()
 
     def _parse(self):
-        self._insert_to_database(table_content=ValueForDatabaseWriteExpression(raw_text=self.block_expression.sql(dialect=self.dialect),
+        self._insert_to_database(table_content=ValueForDatabaseWriteExpression(raw_text=self.block_expression.sql(dialect=self.dialect, pretty=True),
                                                                                expression_type=self.block_type,
                                                                                is_not=self.is_not,
                                                                                query_id=self.query_id,

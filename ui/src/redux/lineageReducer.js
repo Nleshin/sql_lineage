@@ -7,10 +7,11 @@ export const makeLineage = createAsyncThunk(
   async ({ sql, queryId }) => {
     // await lineageApi.parse(sql, queryId);
     // const lineageResponse = await lineageApi.makeLineage(queryId);
-    const lineageResponse = await lineageApi.makeLineage("2c082c27-2dec-4499-b539-a3f4876b452a");
+    const lineageResponse = await lineageApi.makeLineage("8f37b8c9-b385-4ff3-87fe-496e16d33b04");
     return { queryId, lineage: lineageResponse.data };
   }
 );
+
 
 function makeEmptyQuery(queryId = null) {
   if (queryId === null) {

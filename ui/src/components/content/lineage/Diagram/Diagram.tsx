@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Background,
   Edge,
@@ -24,15 +24,24 @@ export type ColumnInfo = {
 export type GeneralInfo = {
   id: UUID;
   name: string;
-  owner?: string;
+  owner: string;
   type: string; // например: 'table', 'view' и т.д.
   columns: Record<string, ColumnInfo>;
+  unions: UUID[];
+};
+
+export type LinkInfo = {
+  column_id: string;
+  expression: string | null;
+  source_columns_info: Array<{
+    object_id: string;
+    column_id: string;
+  }>;
 };
 
 export type LineageNodeData = {
   general_info: GeneralInfo;
-  links: {}
-  // Другие поля при необходимости: dependencies, metadata и т.д.
+  links: LinkInfo[];
 };
 
 export type LineageData = Record<string, LineageNodeData>;
@@ -63,15 +72,23 @@ const nodeTypes = {
   databaseSchema: DatabaseSchemaDemo,
 };
 
-function makeEdgesLineage(edges) {
-  
-  const lineageEdgeIds = new Set<string>();
-  lineageEdgeIds.add(clickedEdge.id);
+type HandlePair = [
+  "sourceHandle" | "targetHandle",
+  "sourceHandle" | "targetHandle",
+  string
+];
 
-  for (const [key1, key2] of [["targetHandle", "sourceHandle"], ["sourceHandle", "targetHandle"]]) {
+function makeEdgesLineage(edges: Edge[], handlePairs: HandlePair[], clickedEdgeId: string | null = null): string[] {
+
+  const lineageEdgeIds = new Set<string>();
+  if (clickedEdgeId) {
+    lineageEdgeIds.add(clickedEdgeId);
+  }
+
+  for (const [key1, key2, initialQueue] of handlePairs) {
 
     const visitedColumnIds = new Set<string>();
-    const queue: string[] = [clickedEdge[key1]];
+    const queue: string[] = [initialQueue];
 
     while (queue.length > 0) {
       const columnId = queue.shift();
@@ -91,61 +108,10 @@ function makeEdgesLineage(edges) {
       }
     }
   }
+  return Array.from(lineageEdgeIds)
 }
 
-function handleColumnClick(column: { id: string; title: string, expression: string | null }) {
-  debugger
-};
-
-function makeNodes(lineage: LineageData): CustomNode[] {
-  const nodes: CustomNode[] = [];
-
-  for (const [id, info] of Object.entries(lineage)) {
-
-    let nodeWidth = 0;
-    let nodeHeight = 0;
-
-    // Формируем массив колонок для узла
-    const columns = [];
-    for (const column of Object.values(info.general_info.columns)) {
-      columns.push({
-        id: column.column_id,
-        title: column.column_name,
-        type: null,
-        expression: null
-      })
-      nodeWidth = Math.max(nodeWidth, column.column_name.length);
-      nodeHeight += 10;
-    }
-
-    // Формируем label для узла
-    const nodeOwner = info.general_info.owner ? info.general_info.owner + "." : "";
-    const nodeName = info.general_info.name || "";
-    const nodeType = info.general_info.type;
-    let nodeLabel = nodeType;
-    if (nodeName) {
-      nodeLabel = `${nodeOwner}${nodeName} - ${nodeType}`;
-    }
-
-    // Создаем узел
-    nodes.push({
-      id,
-      position: { x: 0, y: 0 },
-      type: "databaseSchema",
-      data: {
-        label: nodeLabel,
-        type: nodeType,
-        schema: columns,
-        width: Math.max(nodeWidth, nodeLabel.length) * 10,
-        height: (nodeHeight + 10) * 3,
-        onColumnClick: handleColumnClick,
-      },
-    });
-  }
-  return nodes;
-}
-
-function customizeEdges(edges: Edge[], selectedEdgeIds): Edge[] {
+function customizeEdges(edges: Edge[], selectedEdgeIds: string[]): Edge[] {
   const customizeEdges = [];
   for (const edge of edges) {
     customizeEdges.push({
@@ -161,40 +127,41 @@ function customizeEdges(edges: Edge[], selectedEdgeIds): Edge[] {
   return customizeEdges;
 }
 
-function makeUnionEdges(blockInfo, unionInfo): Edge[] {
+function makeUnionEdges(blockInfo: { id: UUID; columns: Record<string, ColumnInfo> }, unionInfo: { id: UUID; columns: Record<string, ColumnInfo> }): Edge[] {
 
   const edges: Edge[] = [];
 
   Object.values(blockInfo.columns).map((blockColumn, index) => {
-    const unionColumn = unionInfo.columns[index];
-    if (unionColumn) {
-      edges.push({
-        id: `${unionInfo.id}(${unionColumn.column_id}) - ${blockInfo.id}(${blockColumn.column_id})`,
-        source: unionInfo.id,
-        target: blockInfo.id,
-        sourceHandle: unionColumn.column_id,
-        targetHandle: blockColumn.column_id,
-      })
+    let unionColumn = unionInfo.columns.filter(column => column.column_name === blockColumn.column_name);
+    if (unionColumn.length > 0) {
+      unionColumn = unionColumn[0];
+        edges.push({
+          id: `${unionInfo.id}(${unionColumn.column_id}) - ${blockInfo.id}(${blockColumn.column_id})`,
+          source: unionInfo.id,
+          target: blockInfo.id,
+          sourceHandle: unionColumn.column_id,
+          targetHandle: blockColumn.column_id,
+        })
     }
   })
 
   return edges;
 }
 
-function makeGeneralEdges(blockId: UUID, blockLinks, nodes: CustomNode[]): { edges: Edge[], nodes: CustomNode[] } {
+function makeGeneralEdges(blockId: UUID, blockLinks: LinkInfo[], nodes: CustomNode[]): { edges: Edge[], nodes: CustomNode[] } {
 
   const edges: Edge[] = [];
 
   for (const link of blockLinks) {
+
+    // Обработка выражений
+    for (const column of nodes.filter(e => e.id === blockId)[0].data.schema) {
+      if (column.id === link.column_id) {
+        column.expression = link.expression;
+      }
+    };
+
     if (link.source_columns_info) {
-
-      // Обработка выражений
-      for (const column of nodes.filter(e => e.id === blockId)[0].data.schema) {
-        if (column.id === link.column_id) {
-          column.expression = link.expression;
-        }
-      };
-
       // Обработка связей
       for (const sourceColumn of link.source_columns_info) {
         edges.push({
@@ -231,9 +198,8 @@ function makeEdges(lineage: LineageData, nodes: CustomNode[]): { edges: Edge[], 
   return { edges, nodes };
 }
 
-
 // Функция для выравнивания графа
-function layoutNodes(nodes: Node[], edges: Edge[]): Node[] {
+function layoutNodes(nodes: CustomNode[], edges: Edge[]): Node[] {
   const g = new dagre.graphlib.Graph();
   g.setGraph({ rankdir: 'LR', nodesep: 100, ranksep: 200, marginx: 20, marginy: 20 });
   g.setDefaultEdgeLabel(() => ({}));
@@ -266,19 +232,81 @@ function layoutNodes(nodes: Node[], edges: Edge[]): Node[] {
 export default function Diagram({ lineage }: DiagramProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState<CustomNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
-
+  const edgesRef = useRef<Edge[]>([]);
   const [selectedEdgeIds, setSelectedEdgeIds] = useState<string[]>([]);
 
   const onEdgeClick = (event: React.MouseEvent, clickedEdge: Edge) => {
     event.stopPropagation();
-
-
-
-    setSelectedEdgeIds(Array.from(lineageEdgeIds));
+    const lineageEdgeIds = makeEdgesLineage(
+      edges,
+      [
+        ["targetHandle", "sourceHandle", clickedEdge.targetHandle],
+        ["sourceHandle", "targetHandle", clickedEdge.sourceHandle]
+      ],
+      clickedEdge.id,
+    );
+    setSelectedEdgeIds(lineageEdgeIds);
   };
 
   const onPaneClick = () => {
     setSelectedEdgeIds([]);
+  }
+
+  const handleColumnClick = (column: { id: string; title: string; expression: string | null }) => {
+    const lineageEdgeIds = makeEdgesLineage(edgesRef.current, [
+      ["targetHandle", "sourceHandle", column.id],
+      ["sourceHandle", "targetHandle", column.id]
+    ]);
+    setSelectedEdgeIds(lineageEdgeIds);
+  };
+
+
+  function makeNodes(lineage: LineageData): CustomNode[] {
+    const nodes: CustomNode[] = [];
+
+    for (const [id, info] of Object.entries(lineage)) {
+
+      let nodeWidth = 0;
+      let nodeHeight = 0;
+
+      // Формируем массив колонок для узла
+      const columns = [];
+      for (const column of Object.values(info.general_info.columns)) {
+        columns.push({
+          id: column.column_id,
+          title: column.column_name,
+          type: null,
+          expression: null
+        })
+        nodeWidth = Math.max(nodeWidth, column.column_name.length);
+        nodeHeight += 10;
+      }
+
+      // Формируем label для узла
+      const nodeOwner = info.general_info.owner ? info.general_info.owner + "." : "";
+      const nodeName = info.general_info.name || "";
+      const nodeType = info.general_info.type;
+      let nodeLabel = nodeType;
+      if (nodeName) {
+        nodeLabel = `${nodeOwner}${nodeName} - ${nodeType}`;
+      }
+
+      // Создаем узел
+      nodes.push({
+        id,
+        position: { x: 0, y: 0 },
+        type: "databaseSchema",
+        data: {
+          label: nodeLabel,
+          type: nodeType,
+          schema: columns,
+          width: Math.max(nodeWidth, nodeLabel.length) * 10,
+          height: (nodeHeight + 10) * 3,
+          onColumnClick: handleColumnClick,
+        },
+      });
+    }
+    return nodes;
   }
 
   useEffect(() => {
@@ -296,6 +324,8 @@ export default function Diagram({ lineage }: DiagramProps) {
     // Устанавливаем состояние узлов и рёбер
     setNodes(layoutedNodes);
     setEdges(customizedEdges);
+
+    edgesRef.current = edges;
 
   }, [lineage]);
 

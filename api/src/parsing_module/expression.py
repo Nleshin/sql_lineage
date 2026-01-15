@@ -80,7 +80,7 @@ class Expression(SqlObject):
 
     def _set_output_name(self):
         if any(isinstance(self.block_expression, class_) for class_ in (sqlglot.expressions.Alias, sqlglot.expressions.PivotAlias)):
-            self.output_name = self.block_expression.output_name
+            self.output_name = self.block_expression.output_name.upper()
 
     def _get_expressions_parts(self):
 

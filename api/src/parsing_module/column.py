@@ -40,7 +40,7 @@ class Column(SqlObject):
                  ):
         super().__init__(dialect=dialect, query_id=query_id)
 
-        self.column_name: str = column_name
+        self.column_name: str = column_name.upper()
         self.table: Optional[Table] = table
         self.subquery: Optional[Subquery] = subquery
         self.union: Optional[Union] = union

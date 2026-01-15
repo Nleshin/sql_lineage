@@ -56,7 +56,7 @@ const DatabaseSchemaDemo = memo(({ data }: DatabaseSchemaNodeData) => {
                       <Box sx={{ textAlign: "right" }}>
                         <IconButton
                           sx={{ p: 0 }}
-                          aria-label="Легенда"
+                          aria-label="Копировать"
                           size="small"
                           title="Копировать"
                         >
@@ -66,6 +66,8 @@ const DatabaseSchemaDemo = memo(({ data }: DatabaseSchemaNodeData) => {
                       <Box sx={{ fontWeight: "bold" }}>
                         <Prism
                           language="sql"
+                          wrapLines
+                          wrapLongLines
                           customStyle={{
                             marginTop: "0",
                           }}
@@ -78,8 +80,7 @@ const DatabaseSchemaDemo = memo(({ data }: DatabaseSchemaNodeData) => {
                 >
                   <IconButton
                     sx={{ p: 0 }}
-                    aria-label="Легенда"
-                    title="Посмотреть код"
+                    aria-label="Посмотреть код"
                   >
                     <Code />
                   </IconButton>
