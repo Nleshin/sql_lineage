@@ -73,14 +73,19 @@ export const DatabaseSchemaNodeBody = ({
 export type DatabaseSchemaTableRowProps = {
   children: ReactNode;
   className?: string;
+  onClick?: (e: React.MouseEvent) => void;
 };
 
 export const DatabaseSchemaTableRow = ({
   children,
   className,
+  onClick,
 }: DatabaseSchemaTableRowProps) => {
   return (
-    <TableRow className={`relative text-xs ${className || ""}`}>
+    <TableRow
+      className={`relative text-xs ${className || ""}`}
+      onClick={onClick}
+    >
       {children}
     </TableRow>
   );
