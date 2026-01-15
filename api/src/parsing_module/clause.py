@@ -4,13 +4,15 @@ from dataclasses import dataclass
 import sqlglot.expressions
 from typing_extensions import Union, List, Optional, Literal
 
-from . import model
-from .column import Column
-from .column_registry import ColumnRegistry
-from .expression import Expression
-from .expression_param import ExpressionCharacteristic
-from .join import Join
-from .sql_object import SqlObject
+from src.parsing_module import model
+from src.parsing_module.column import Column
+from src.parsing_module.column_registry import ColumnRegistry
+from src.parsing_module.expression import Expression
+from src.parsing_module.expression_param import ExpressionCharacteristic
+from src.parsing_module.join import Join
+from src.parsing_module.pivot import Pivot
+from src.parsing_module.unpivot import Unpivot
+from src.parsing_module.sql_object import SqlObject
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,8 @@ class Clause(SqlObject):
                  position: int,
                  joins: List[Join],
                  parent_type: Literal["CTE", "UNION", "SUBQUERY"],
+                 pivots: Optional[List[Pivot]] = None,
+                 unpivots: Optional[List[Unpivot]] = None,
                  parent_object_id: Optional[uuid.UUID] = None,
                  parent_union_id: Optional[uuid.UUID] = None,
                  parent_subquery_id: Optional[uuid.UUID] = None
@@ -54,6 +58,8 @@ class Clause(SqlObject):
         self.clause = clause
         self.position = position
         self._joins = joins
+        self._pivots = pivots
+        self._unpivots = unpivots
         self.parent_type = parent_type
         self.parent_object_id = parent_object_id
         self.parent_union_id = parent_union_id
@@ -88,6 +94,8 @@ class Clause(SqlObject):
     def _parse_column(self):
         column_registry = ColumnRegistry.get(block_expression=self.block_expression,
                                              joins=self._joins,
+                                             pivots=self._pivots,
+                                             unpivots=self._unpivots,
                                              dialect=self.dialect,
                                              query_id=self.query_id, )
         column_from_registry = column_registry.get_column()

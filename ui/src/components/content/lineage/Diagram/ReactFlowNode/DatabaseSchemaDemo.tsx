@@ -1,8 +1,5 @@
 import { memo } from "react";
 import { Position } from "@xyflow/react";
-import { Box, IconButton } from "@mui/material";
-import { Code, ContentCopy } from "@mui/icons-material";
-import { Prism } from 'react-syntax-highlighter';
 import { LabeledHandle } from "@/components/labeled-handle";
 import {
   DatabaseSchemaNode,
@@ -12,13 +9,14 @@ import {
   DatabaseSchemaTableCell,
   DatabaseSchemaObjectType
 } from "@/components/database-schema-node";
-import HtmlTooltip from "@/components/custom/HtmlTooltip";
+import HtmlTooltipSQL from "@/components/custom/HtmlTooltipSQL";
 import { UUID } from "node:crypto";
 
 export type DatabaseSchemaNodeData = {
   data: {
     label: string;
     type: DatabaseSchemaObjectType;
+    rawText: string | null;
     schema: { id: UUID, title: string; type: string | null; expression: string | null }[];
     onColumnClick?: (column: { id: UUID; title: string; expression: string | null }) => void;
   };
@@ -27,7 +25,7 @@ export type DatabaseSchemaNodeData = {
 const DatabaseSchemaDemo = memo(({ data }: DatabaseSchemaNodeData) => {
   return (
     <DatabaseSchemaNode className="p-0">
-      <DatabaseSchemaNodeHeader type={data.type}>{data.label}</DatabaseSchemaNodeHeader>
+      <DatabaseSchemaNodeHeader rawText={data.rawText} type={data.type}>{data.label}</DatabaseSchemaNodeHeader>
       <DatabaseSchemaNodeBody>
         {data.schema.map((entry) => (
           <DatabaseSchemaTableRow
@@ -49,44 +47,7 @@ const DatabaseSchemaDemo = memo(({ data }: DatabaseSchemaNodeData) => {
                 type="target"
                 position={Position.Left}
               />
-              {entry.expression &&
-                <HtmlTooltip
-                  title={
-                    <Box sx={{ display: "grid", width: "max-content" }}>
-                      <Box sx={{ textAlign: "right" }}>
-                        <IconButton
-                          sx={{ p: 0 }}
-                          aria-label="Копировать"
-                          size="small"
-                          title="Копировать"
-                        >
-                          <ContentCopy sx={{ fontSize: "0.8em" }} />
-                        </IconButton>
-                      </Box>
-                      <Box sx={{ fontWeight: "bold" }}>
-                        <Prism
-                          language="sql"
-                          wrapLines
-                          wrapLongLines
-                          customStyle={{
-                            marginTop: "0",
-                          }}
-                        >
-                          {entry.expression}
-                        </Prism>
-                      </Box>
-                    </Box>
-                  }
-                >
-                  <IconButton
-                    sx={{ p: 0 }}
-                    aria-label="Посмотреть код"
-                  >
-                    <Code />
-                  </IconButton>
-                </HtmlTooltip>
-              }
-
+              {entry.expression && <HtmlTooltipSQL sql={entry.expression}/>}
             </DatabaseSchemaTableCell>
             <DatabaseSchemaTableCell className="pr-0 font-thin">
               <LabeledHandle

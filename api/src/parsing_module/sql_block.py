@@ -57,15 +57,6 @@ class SqlBlock(SqlObject):
                                    join_position=join_position,
                                    **self._parent_ids_and_type.__dict__,
                                    ))
-        # Колонки
-        self.select = [Clause(dialect=self.dialect,
-                              query_id=self.query_id,
-                              block_expression=column,
-                              clause="SELECT",
-                              position=position,
-                              joins=self.joins,
-                              **self._parent_ids_and_type.__dict__,
-                              ) for position, column in enumerate(select.expressions, start=1)]
 
         # Блоки Pivot\Unpivot
         pivots = self._get_pivots()
@@ -82,6 +73,19 @@ class SqlBlock(SqlObject):
                     self._parse_pivot(pivot_block_expression=pivot_or_unpivot_block_expression,
                                       pivot_position=position,
                                       )
+                    
+        # Колонки
+        for position, column in enumerate(select.expressions, start=len(self.select) + 1):
+            self.select.append(Clause(dialect=self.dialect,
+                                query_id=self.query_id,
+                                block_expression=column,
+                                clause="SELECT",
+                                position=position,
+                                joins=self.joins,
+                                pivots=self.pivots,
+                                unpivots=self.unpivots,
+                                **self._parent_ids_and_type.__dict__,
+                                ))
 
         # Блок WHERE
         if select.args.get("where"):
@@ -173,15 +177,15 @@ class SqlBlock(SqlObject):
 
     def _parse_pivot_clause(self, pivot: Pivot):
         for position, pivot_column in enumerate(pivot.block_expression.args["field"].expressions, start=len(self.select) + 1):
-            self.select.append(PivotClause(dialect=self.dialect,
-                                           query_id=self.query_id,
-                                           block_expression=pivot_column,
-                                           position=position,
-                                           pivot=pivot,
-                                           parent_type=self._parent_ids_and_type.parent_type,
-                                           parent_object_id=self._parent_ids_and_type.parent_object_id,
-                                           parent_subquery_id=self._parent_ids_and_type.parent_subquery_id,
-                                           ))
+            PivotClause(dialect=self.dialect,
+                        query_id=self.query_id,
+                        block_expression=pivot_column,
+                        position=position,
+                        pivot=pivot,
+                        parent_type=self._parent_ids_and_type.parent_type,
+                        parent_object_id=self._parent_ids_and_type.parent_object_id,
+                        parent_subquery_id=self._parent_ids_and_type.parent_subquery_id,
+                        )
 
     def _parse_unpivot(self, unpivot_block_expression: sqlglot.expressions.Pivot, unpivot_position: int):
         unpivot = Unpivot(dialect=self.dialect,
@@ -202,14 +206,14 @@ class SqlBlock(SqlObject):
         }
 
         for column_type, column_block_expression in unpivot_clause_columns.items():
-            self.select.append(UnpivotClause(dialect=self.dialect,
-                                             query_id=self.query_id,
-                                             block_expression=column_block_expression,
-                                             column_type=column_type,
-                                             position=len(self.select) + 1,
-                                             unpivot=unpivot,
-                                             **self._parent_ids_and_type.__dict__,
-                                             ))
+            UnpivotClause(dialect=self.dialect,
+                          query_id=self.query_id,
+                          block_expression=column_block_expression,
+                          column_type=column_type,
+                          position=len(self.select) + 1,
+                          unpivot=unpivot,
+                          **self._parent_ids_and_type.__dict__,
+                          )
 
     def _set_hints(self, block_expression: sqlglot.expressions.Hint):
 

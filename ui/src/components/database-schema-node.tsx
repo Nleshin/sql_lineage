@@ -1,11 +1,12 @@
 import React, { type ReactNode } from "react";
-
+import { Box } from "@mui/material";
 import {
   BaseNode,
   BaseNodeContent,
   BaseNodeHeader,
 } from "@/components/base-node";
 import { TableBody, TableRow, TableCell } from "@/components/ui/table";
+import HtmlTooltipSQL from "@/components/custom/HtmlTooltipSQL";
 
 /* DATABASE SCHEMA NODE HEADER ------------------------------------------------ */
 /**
@@ -16,11 +17,13 @@ export type DatabaseSchemaObjectType = 'TABLE' | 'CTE' | 'SUBQUERY' | 'UNION' | 
 export type DatabaseSchemaNodeHeaderProps = {
   children?: ReactNode;
   type?: DatabaseSchemaObjectType;
+  rawText?: string | null;
 };
 
 export const DatabaseSchemaNodeHeader = ({
   children,
   type,
+  rawText,
 }: DatabaseSchemaNodeHeaderProps) => {
 
   const bgColor = () => {
@@ -39,8 +42,13 @@ export const DatabaseSchemaNodeHeader = ({
   };
 
   return (
-    <BaseNodeHeader className={`rounded-tl-md rounded-tr-md ${bgColor()} p-2 text-center text-sm text-muted-foreground`}>
-      <h2>{children}</h2>
+    <BaseNodeHeader className={`rounded-tl-md rounded-tr-md ${bgColor()} p-2 text-center text-sm text-muted-foreground flex items-center`}>
+      <Box>{children}</Box>
+      {rawText &&
+        <Box>
+          <HtmlTooltipSQL sql={rawText} />
+        </Box>
+      }
     </BaseNodeHeader>
   );
 };

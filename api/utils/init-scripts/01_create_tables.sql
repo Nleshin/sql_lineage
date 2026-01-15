@@ -12,7 +12,7 @@ TRUNCATE TABLE query_info_service.query_info_hint CASCADE;
 TRUNCATE TABLE query_info_service.query_info_hint_argument CASCADE;
 TRUNCATE TABLE query_info_service.query_info_pivot CASCADE;
 TRUNCATE TABLE query_info_service.query_info_unpivot CASCADE;
-TRUNCATE TABLE query_info_service.query_info_unpivot_column CASCADE;
+TRUNCATE TABLE query_info_service.query_info_unpivot_column CASCADE; 
 
 DROP TABLE IF EXISTS query_info_service.query_info CASCADE;
 DROP TABLE IF EXISTS query_info_service.query_info_object CASCADE;
@@ -132,6 +132,7 @@ CREATE TABLE query_info_service.query_info_pivot (
 
 CREATE TABLE query_info_service.query_info_subquery (
 	id uuid NOT NULL,
+	raw_text text NOT NULL,
 	query_id uuid NOT NULL,
 	CONSTRAINT query_info_subquery_pk PRIMARY KEY (id)
 );
@@ -139,6 +140,7 @@ CREATE TABLE query_info_service.query_info_subquery (
 CREATE TABLE query_info_service.query_info_union (
 	id uuid NOT NULL,
 	union_position int4 NOT NULL,
+	raw_text text NOT NULL,
 	parent_object_id uuid NULL,
 	parent_subquery_id uuid NULL,
 	query_id uuid NOT NULL,

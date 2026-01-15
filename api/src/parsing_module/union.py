@@ -14,6 +14,7 @@ from .sql_block import SqlBlock
 @dataclass(frozen=True)
 class ValueForDatabaseWriteUnion:
     union_position: int
+    raw_text: str
     query_id: uuid.UUID
     parent_object_id: Optional[uuid.UUID] = None
     parent_subquery_id: Optional[uuid.UUID] = None
@@ -48,7 +49,8 @@ class Union(SqlBlock):
         self._value_for_database_write = ValueForDatabaseWriteUnion(union_position=self.position,
                                                                     parent_object_id=self.parent_object_id,
                                                                     parent_subquery_id=self.parent_subquery_id,
-                                                                    query_id=self.query_id, )
+                                                                    query_id=self.query_id, 
+                                                                    raw_text=self.block_expression.sql(dialect=self.dialect, pretty=True))
         self._insert_to_database(table_content=self._value_for_database_write)
 
         super()._parse()
@@ -58,10 +60,9 @@ class Union(SqlBlock):
     def _registry_union_columns(self):
 
         for select_column in self.select:
-            if isinstance(select_column, Clause):
-                column_name = self._get_column_name_from_select_clause(select_clause=select_column)
-                if column_name != "*" and column_name:
-                    ColumnRegistry.get(dialect=self.dialect, query_id=self.query_id).set_union_column(column_name=column_name, union=self)
+            column_name = self._get_column_name_from_select_clause(select_clause=select_column)
+            if column_name != "*" and column_name:
+                ColumnRegistry.get(dialect=self.dialect, query_id=self.query_id).set_union_column(column_name=column_name, union=self)
 
     @staticmethod
     def _get_column_name_from_select_clause(select_clause: Clause) -> str:

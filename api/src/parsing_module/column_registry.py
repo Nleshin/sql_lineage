@@ -1,6 +1,6 @@
 import uuid
 from dataclasses import dataclass, field
-from typing import List, Dict
+from typing import List, Dict, Literal
 
 import sqlglot.expressions
 from typing_extensions import Optional, TYPE_CHECKING
@@ -31,13 +31,21 @@ class ColumnRegistryByQuery:
     current_column_name: Optional[str] = None
     current_join: Optional[Join] = None
     current_joins: Optional[List[Join]] = field(default_factory=list)
+    current_pivots: Optional[List["Pivot"]] = field(default_factory=list)
+    current_unpivots: Optional[List["Unpivot"]] = field(default_factory=list)
 
     def set_block_expression(self, block_expression: sqlglot.expressions.Column):
         self.current_block_expression = block_expression
         self.current_column_name = self.current_block_expression.name.upper()
 
-    def set_join(self, join: List[Join]):
-        self.current_joins = join
+    def set_joins(self, joins: List[Join]):
+        self.current_joins = joins
+
+    def set_pivots(self, pivots: List["Pivot"]):
+        self.current_pivots = pivots
+
+    def set_unpivots(self, unpivots: List["Unpivot"]):
+        self.current_unpivots = unpivots
 
     def get_column(self) -> ColumnFromRegistry:
         """
@@ -47,9 +55,19 @@ class ColumnRegistryByQuery:
         self._set_current_join()
 
         for column in self.columns:
+            
             if column.column_name == self.current_column_name:
-                if self._compare_column_objects(column=column, current_join=self.current_join):
+                
+                if self._compare_column_objects_by_join(column=column, current_join=self.current_join):
                     return ColumnFromRegistry(column=column, join=self.current_join)
+                
+                for pivot in self.current_pivots:
+                    if self._compare_column_objects_by_pivot(column=column, pivot=pivot):
+                        return ColumnFromRegistry(column=column, pivot=pivot)
+                    
+                for unpivot in self.current_unpivots:
+                    if self._compare_column_objects_by_unpivot(column=column, unpivot=unpivot):
+                        return ColumnFromRegistry(column=column, unpivot=unpivot)
         else:
             return self._set_column()
 
@@ -93,15 +111,15 @@ class ColumnRegistryByQuery:
         same_column_names = [column for column in self.columns if column.column_name == self.current_column_name]
         for exist_join in self.current_joins:
             for same_column_name in same_column_names:
-                if self._compare_column_objects(column=same_column_name, current_join=exist_join):
+                if self._compare_column_objects_by_join(column=same_column_name, current_join=exist_join):
                     self.current_join = exist_join
                     break
 
-    def _compare_column_objects(self, column: Column, current_join: Join):
+    def _compare_column_objects_by_join(self, column: Column, current_join: Join):
 
         is_equal: bool = False
         for column_object, current_join_object in ((column.table, current_join.table),
-                                                   (column.subquery, current_join.subquery)):
+                                                   (column.subquery, current_join.subquery),):
 
             if column_object is None or current_join_object is None:
                 continue
@@ -111,6 +129,14 @@ class ColumnRegistryByQuery:
                 break
 
         return is_equal
+    
+    def _compare_column_objects_by_unpivot(self, column: Column, unpivot: "Unpivot"):
+        if column.unpivot is unpivot:
+            return True
+                
+    def _compare_column_objects_by_pivot(self, column: Column, pivot: "Pivot"):
+        if column.pivot is pivot:
+            return True
 
     def _set_column(self) -> ColumnFromRegistry:
 
@@ -182,7 +208,9 @@ class ColumnRegistry:
             query_id: uuid.UUID,
             dialect: str,
             block_expression: Optional[sqlglot.expressions.Column] = None,
-            joins: Optional[List[Join]] = None, ):
+            joins: Optional[List[Join]] = None, 
+            pivots: Optional[List[Join]] = None, 
+            unpivots: Optional[List[Join]] = None, ):
 
         if cls._instances.get(query_id) is None:
             instance = ColumnRegistryByQuery(query_id=query_id, dialect=dialect)
@@ -195,7 +223,13 @@ class ColumnRegistry:
             instance.set_block_expression(block_expression=block_expression)
 
         if joins:
-            instance.set_join(join=joins)
+            instance.set_joins(joins=joins)
+            
+        if pivots:
+            instance.set_pivots(pivots=pivots)
+
+        if unpivots:
+            instance.set_unpivots(unpivots=unpivots)
 
         return instance
 

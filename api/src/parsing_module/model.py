@@ -28,6 +28,7 @@ query_info_object = Table(
 query_info_subquery = Table(
     "query_info_subquery", metadata,
     Column("id", UUID, nullable=False,  primary_key=True),
+    Column("raw_text", String, nullable=False,  primary_key=True),
     Column("query_id", UUID, ForeignKey(query_info.c.id), nullable=False),
     schema="query_info_service"
 )
@@ -35,6 +36,7 @@ query_info_subquery = Table(
 query_info_union = Table(
     "query_info_union", metadata,
     Column("id", UUID, nullable=False,  primary_key=True),
+    Column("raw_text", String, nullable=False,  primary_key=True),
     Column("union_position", Integer, nullable=False),
     Column("parent_object_id", UUID, ForeignKey(query_info_object.c.id), nullable=True),
     Column("parent_subquery_id", UUID, ForeignKey(query_info_subquery.c.id), nullable=True),
@@ -76,7 +78,7 @@ query_info_expression = Table(
     Column("id", UUID, nullable=False,  primary_key=True),
     Column("expression_type", String, nullable=False),
     Column("is_not", Boolean, nullable=False),
-    Column("raw_text", Integer, nullable=False,  primary_key=True),
+    Column("raw_text", String, nullable=False,  primary_key=True),
     Column("parent_id", UUID, ForeignKey("query_info_expression.id"), nullable=True),
     Column("column_id", UUID, ForeignKey(query_info_column.c.id), nullable=True),
     Column("join_id", UUID, ForeignKey(query_info_join.c.id), nullable=True),

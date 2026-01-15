@@ -26,6 +26,7 @@ export type GeneralInfo = {
   name: string;
   owner: string;
   type: string; // например: 'table', 'view' и т.д.
+  raw_text: string|null
   columns: Record<string, ColumnInfo>;
   unions: UUID[];
 };
@@ -50,6 +51,7 @@ export type LineageData = Record<string, LineageNodeData>;
 export type CustomNodeData = {
   label: string;
   type: string;
+  rawText: string | null;
   width: number;
   height: number;
   schema: {
@@ -127,14 +129,13 @@ function customizeEdges(edges: Edge[], selectedEdgeIds: string[]): Edge[] {
   return customizeEdges;
 }
 
-function makeUnionEdges(blockInfo: { id: UUID; columns: Record<string, ColumnInfo> }, unionInfo: { id: UUID; columns: Record<string, ColumnInfo> }): Edge[] {
+function makeUnionEdges(blockInfo: { id: UUID; columns: ColumnInfo[] }, unionInfo: { id: UUID; columns: ColumnInfo[] }): Edge[] {
 
   const edges: Edge[] = [];
 
-  Object.values(blockInfo.columns).map((blockColumn, index) => {
-    let unionColumn = unionInfo.columns.filter(column => column.column_name === blockColumn.column_name);
-    if (unionColumn.length > 0) {
-      unionColumn = unionColumn[0];
+  Object.values(blockInfo.columns).map(blockColumn => {
+    const unionColumn = unionInfo.columns.filter(column => column.column_name === blockColumn.column_name)[0];
+    if (unionColumn) {
         edges.push({
           id: `${unionInfo.id}(${unionColumn.column_id}) - ${blockInfo.id}(${blockColumn.column_id})`,
           source: unionInfo.id,
@@ -302,6 +303,7 @@ export default function Diagram({ lineage }: DiagramProps) {
           schema: columns,
           width: Math.max(nodeWidth, nodeLabel.length) * 10,
           height: (nodeHeight + 10) * 3,
+          rawText: info.general_info.raw_text,
           onColumnClick: handleColumnClick,
         },
       });

@@ -16,6 +16,7 @@ class GeneralInfo(BaseModel):
     type: Literal["Основной запрос", "CTE", "TABLE", "UNION", "SUBQUERY"]
     owner: Optional[str]
     name: Optional[str]
+    raw_text: Optional[str]
     unions: Optional[List[UUID]]
     columns: List[ColumnInfo]
 

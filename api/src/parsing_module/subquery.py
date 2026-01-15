@@ -10,6 +10,7 @@ from .sql_block_not_union import SqlBlockNotUnion
 
 @dataclass
 class ValueForDatabaseWriteSubquery:
+    raw_text: str
     query_id: uuid.UUID
 
 
@@ -29,6 +30,6 @@ class Subquery(SqlBlockNotUnion):
         self._parse_subquery()
 
     def _parse_subquery(self):
-        self._insert_to_database(table_content=ValueForDatabaseWriteSubquery(query_id=self.query_id))
+        self._insert_to_database(table_content=ValueForDatabaseWriteSubquery(query_id=self.query_id, raw_text=self.block_expression.sql(dialect=self.dialect, pretty=True)))
 
         self._parse_block_content()

@@ -20,11 +20,11 @@ parsing_router = APIRouter(
     :return ID запроса в БД. Сообщение об успехе/ошибке.
     """, response_model=ParseSQLScriptResponse)
 def parse(sql_info: ParseSQLScriptRequest):
-    try:
+    # try:
         query_id = Query(query_id=sql_info.query_id).parse_query(sql_script=sql_info.sql_script)
         return ParseSQLScriptResponse(query_id=query_id, 
                                       status=Status.SUCCESS_STATUS,
                                       detail=f"Парсинг скрипта успешно завершён. Найти информацию вы можете в БД по ID={query_id}")
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Ошибка при парсинге переданного SQL скрипта. Ошибка: {e}")
+    # except Exception as e:
+        # raise HTTPException(status_code=400, detail=f"Ошибка при парсинге переданного SQL скрипта. Ошибка: {e}")
 
