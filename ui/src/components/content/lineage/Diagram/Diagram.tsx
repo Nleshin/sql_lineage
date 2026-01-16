@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Background,
   Edge,
@@ -13,6 +13,7 @@ import {
 import dagre from "dagre";
 import { UUID } from "node:crypto";
 import DatabaseSchemaDemo from "./ReactFlowNode/DatabaseSchemaDemo";
+import SlidePanel from "./SlidePanel/SlidePanel";
 
 // --- Типы данных из lineage ---
 export type ColumnInfo = {
@@ -26,7 +27,7 @@ export type GeneralInfo = {
   name: string;
   owner: string;
   type: string; // например: 'table', 'view' и т.д.
-  raw_text: string|null
+  raw_text: string | null
   columns: Record<string, ColumnInfo>;
   unions: UUID[];
 };
@@ -136,13 +137,13 @@ function makeUnionEdges(blockInfo: { id: UUID; columns: ColumnInfo[] }, unionInf
   Object.values(blockInfo.columns).map(blockColumn => {
     const unionColumn = unionInfo.columns.filter(column => column.column_name === blockColumn.column_name)[0];
     if (unionColumn) {
-        edges.push({
-          id: `${unionInfo.id}(${unionColumn.column_id}) - ${blockInfo.id}(${blockColumn.column_id})`,
-          source: unionInfo.id,
-          target: blockInfo.id,
-          sourceHandle: unionColumn.column_id,
-          targetHandle: blockColumn.column_id,
-        })
+      edges.push({
+        id: `${unionInfo.id}(${unionColumn.column_id}) - ${blockInfo.id}(${blockColumn.column_id})`,
+        source: unionInfo.id,
+        target: blockInfo.id,
+        sourceHandle: unionColumn.column_id,
+        targetHandle: blockColumn.column_id,
+      })
     }
   })
 
@@ -230,11 +231,28 @@ function layoutNodes(nodes: CustomNode[], edges: Edge[]): Node[] {
   return layoutedNodes;
 }
 
+function getNodesFromEdge(edge: Edge, nodes: CustomNode[]) {
+  const nodesFromEdge: CustomNode[] = [];
+  const node = nodes.filter(node => node.id === edge.source || node.id === edge.target)[0];
+  if (node) {
+    nodesFromEdge.push(node);
+  }
+  return nodesFromEdge;
+}
+
 export default function Diagram({ lineage }: DiagramProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState<CustomNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const edgesRef = useRef<Edge[]>([]);
   const [selectedEdgeIds, setSelectedEdgeIds] = useState<string[]>([]);
+  const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
+  const [selectedNodes, setSelectedNodes] = useState<CustomNode[] | null>(null);
+  const [isOpenSlidePanel, setOpenSlidePanel] = useState<boolean>(false);
+
+  const onNodeClick = (event: React.MouseEvent, node: CustomNode) => {
+    setSelectedNodes([node]);
+    setSelectedEdge(null);
+  };
 
   const onEdgeClick = (event: React.MouseEvent, clickedEdge: Edge) => {
     event.stopPropagation();
@@ -246,12 +264,16 @@ export default function Diagram({ lineage }: DiagramProps) {
       ],
       clickedEdge.id,
     );
+    setSelectedEdge(clickedEdge);
     setSelectedEdgeIds(lineageEdgeIds);
+    setSelectedNodes(getNodesFromEdge(clickedEdge, nodes));
   };
 
   const onPaneClick = () => {
+    setSelectedNodes(null);
+    setSelectedEdge(null);
     setSelectedEdgeIds([]);
-  }
+  };
 
   const handleColumnClick = (column: { id: string; title: string; expression: string | null }) => {
     const lineageEdgeIds = makeEdgesLineage(edgesRef.current, [
@@ -260,7 +282,6 @@ export default function Diagram({ lineage }: DiagramProps) {
     ]);
     setSelectedEdgeIds(lineageEdgeIds);
   };
-
 
   function makeNodes(lineage: LineageData): CustomNode[] {
     const nodes: CustomNode[] = [];
@@ -309,7 +330,7 @@ export default function Diagram({ lineage }: DiagramProps) {
       });
     }
     return nodes;
-  }
+  };
 
   useEffect(() => {
 
@@ -326,7 +347,7 @@ export default function Diagram({ lineage }: DiagramProps) {
     // Устанавливаем состояние узлов и рёбер
     setNodes(layoutedNodes);
     setEdges(customizedEdges);
-
+    setSelectedEdgeIds([]);
     edgesRef.current = edges;
 
   }, [lineage]);
@@ -338,20 +359,39 @@ export default function Diagram({ lineage }: DiagramProps) {
     }
   }, [selectedEdgeIds]);
 
+  useEffect(() => {
+    if (selectedEdge || selectedNodes){
+      setOpenSlidePanel(true);
+    } else {
+      setOpenSlidePanel(false);
+    };
+  }, [selectedEdge, selectedNodes]);
+
   return (
-    <ReactFlow
-      nodes={nodes}
-      nodeTypes={nodeTypes}
-      onNodesChange={onNodesChange}
-      edges={edges}
-      onEdgesChange={onEdgesChange}
-      onEdgeClick={onEdgeClick}
-      onPaneClick={onPaneClick}
-      fitView
-    >
-      <Background />
-      <Controls />
-      <MiniMap />
-    </ReactFlow>
+    <>
+      <ReactFlow
+        nodes={nodes}
+        onNodeClick={onNodeClick}
+        nodeTypes={nodeTypes}
+        onNodesChange={onNodesChange}
+        edges={edges}
+        onEdgesChange={onEdgesChange}
+        onEdgeClick={onEdgeClick}
+        onPaneClick={onPaneClick}
+        fitView
+      >
+        <Background />
+        <Controls />
+        <MiniMap />
+      </ReactFlow>
+      {isOpenSlidePanel &&
+        <SlidePanel
+          isOpen={isOpenSlidePanel}
+          setOpen={setOpenSlidePanel}
+          selectedEdge={selectedEdge}
+          selectedNodes={selectedNodes}
+        />
+      }
+    </>
   );
 }
