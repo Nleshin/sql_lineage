@@ -17,7 +17,7 @@ export type DatabaseSchemaObjectType = 'TABLE' | 'CTE' | 'SUBQUERY' | 'UNION' | 
 export type DatabaseSchemaNodeHeaderProps = {
   children?: ReactNode;
   type?: DatabaseSchemaObjectType;
-  rawText?: string | null;
+  rawText?: string;
 };
 
 export const DatabaseSchemaNodeHeader = ({

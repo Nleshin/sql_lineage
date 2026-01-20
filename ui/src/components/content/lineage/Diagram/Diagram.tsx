@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Group, Panel } from "react-resizable-panels";
 import {
   Background,
   Edge,
@@ -14,6 +15,7 @@ import dagre from "dagre";
 import { UUID } from "node:crypto";
 import DatabaseSchemaDemo from "./ReactFlowNode/DatabaseSchemaDemo";
 import SlidePanel from "./SlidePanel/SlidePanel";
+import Separator from '@/components/resizePanel/Separator/Separator';
 
 // --- Типы данных из lineage ---
 export type ColumnInfo = {
@@ -27,7 +29,7 @@ export type GeneralInfo = {
   name: string;
   owner: string;
   type: string; // например: 'table', 'view' и т.д.
-  raw_text: string | null
+  raw_text: string;
   columns: Record<string, ColumnInfo>;
   unions: UUID[];
 };
@@ -52,7 +54,7 @@ export type LineageData = Record<string, LineageNodeData>;
 export type CustomNodeData = {
   label: string;
   type: string;
-  rawText: string | null;
+  rawText: string;
   width: number;
   height: number;
   schema: {
@@ -250,7 +252,36 @@ export default function Diagram({ lineage }: DiagramProps) {
   const [isOpenSlidePanel, setOpenSlidePanel] = useState<boolean>(false);
 
   const onNodeClick = (event: React.MouseEvent, node: CustomNode) => {
-    setSelectedNodes([node]);
+    const selectedNode = {
+      ...node,
+      targetEdges: {},
+      sourceEdges: {},
+    };
+    for (const edge of edges) {
+      let columnEdges = null
+      let columnHandle = null;
+      let linkedNode = null;
+      if (edge.source === selectedNode.id) {
+        columnEdges = selectedNode.sourceEdges;
+        columnHandle = edge.sourceHandle;
+        linkedNode = nodes.filter(linkedNode => linkedNode.id === edge.target)[0];
+      }
+      else if (edge.target === selectedNode.id) {
+        columnEdges = selectedNode.targetEdges;
+        columnHandle = edge.targetHandle;
+        linkedNode = nodes.filter(linkedNode => linkedNode.id === edge.source)[0];
+      }
+      if (columnEdges && columnHandle) {
+        if (columnHandle in columnEdges) {
+          columnEdges[columnHandle].push({edge, node: linkedNode});
+        }
+        else {
+          columnEdges[columnHandle] = [{edge, node: linkedNode}];
+        }
+      }
+
+    }
+    setSelectedNodes([selectedNode]);
     setSelectedEdge(null);
   };
 
@@ -360,7 +391,7 @@ export default function Diagram({ lineage }: DiagramProps) {
   }, [selectedEdgeIds]);
 
   useEffect(() => {
-    if (selectedEdge || selectedNodes){
+    if (selectedEdge || selectedNodes) {
       setOpenSlidePanel(true);
     } else {
       setOpenSlidePanel(false);
@@ -368,30 +399,39 @@ export default function Diagram({ lineage }: DiagramProps) {
   }, [selectedEdge, selectedNodes]);
 
   return (
-    <>
-      <ReactFlow
-        nodes={nodes}
-        onNodeClick={onNodeClick}
-        nodeTypes={nodeTypes}
-        onNodesChange={onNodesChange}
-        edges={edges}
-        onEdgesChange={onEdgesChange}
-        onEdgeClick={onEdgeClick}
-        onPaneClick={onPaneClick}
-        fitView
-      >
-        <Background />
-        <Controls />
-        <MiniMap />
-      </ReactFlow>
-      {isOpenSlidePanel &&
-        <SlidePanel
-          isOpen={isOpenSlidePanel}
-          setOpen={setOpenSlidePanel}
-          selectedEdge={selectedEdge}
-          selectedNodes={selectedNodes}
-        />
+    <Group>
+      <Panel id="left">
+        <ReactFlow
+          nodes={nodes}
+          onNodeClick={onNodeClick}
+          nodeTypes={nodeTypes}
+          onNodesChange={onNodesChange}
+          edges={edges}
+          onEdgesChange={onEdgesChange}
+          onEdgeClick={onEdgeClick}
+          onPaneClick={onPaneClick}
+          fitView
+        >
+          <Background />
+          <Controls />
+          <MiniMap />
+        </ReactFlow>
+      </Panel>
+      {
+        isOpenSlidePanel &&
+        <>
+          <Separator />
+          <Panel id="right">
+            <SlidePanel
+              isOpen={isOpenSlidePanel}
+              setOpen={setOpenSlidePanel}
+              selectedEdge={selectedEdge}
+              selectedNodes={selectedNodes}
+            />
+          </Panel>
+        </>
       }
-    </>
+
+    </Group >
   );
 }

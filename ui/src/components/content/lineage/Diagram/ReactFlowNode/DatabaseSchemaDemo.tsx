@@ -16,7 +16,7 @@ export type DatabaseSchemaNodeData = {
   data: {
     label: string;
     type: DatabaseSchemaObjectType;
-    rawText: string | null;
+    rawText: string;
     schema: { id: UUID, title: string; type: string | null; expression: string | null }[];
     onColumnClick?: (column: { id: UUID; title: string; expression: string | null }) => void;
   };
